@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "713273863116",
+    "project_id": "tp2-clothes-10540",
+    "storage_bucket": "tp2-clothes-10540.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:713273863116:android:1918ffd5ccf10f8805cb69",
+        "android_client_info": {
+          "package_name": "com.example.tp2_clothes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOzCk69z2OV2cK7Fpc3k3CVAFQyNVwnZs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
