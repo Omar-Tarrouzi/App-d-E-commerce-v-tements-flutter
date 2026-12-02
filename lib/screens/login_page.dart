@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'ajout.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -87,14 +87,24 @@ void dispose() {
   _email.dispose();
   _password.dispose();
   super.dispose();
-}}class NextPage extends StatelessWidget {
+}}
+class NextPage extends StatelessWidget {
   const NextPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('TP2 Clothes')),
-      body: const Center(child: Text('Connexion réussie')),
+      body: Center(child: ElevatedButton(
+        onPressed: (){
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder:(_)=> const AjoutPage(),
+            ),
+          );
+        },
+        child: const Text ('Ajoiter un vetement'),
+      ))
     );
   }
 }
