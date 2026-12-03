@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'ajout.dart';
+import 'acheter.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -38,10 +39,10 @@ Future<void> _signIn() async {
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const NextPage(),
-      ),
-    );
+  MaterialPageRoute<void>(
+    builder: (_) => const AcheterPage(),
+  ),
+);
   } on FirebaseAuthException catch (error) {
     debugPrint('Échec de connexion Firebase (${error.code})');
 
@@ -97,11 +98,11 @@ class NextPage extends StatelessWidget {
       appBar: AppBar(title: const Text('TP2 Clothes')),
       body: Center(child: ElevatedButton(
         onPressed: (){
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder:(_)=> const AjoutPage(),
-            ),
-          );
+          Navigator.of(context).pushReplacement(
+  MaterialPageRoute<void>(
+    builder: (_) => const AcheterPage(),
+  ),
+);
         },
         child: const Text ('Ajoiter un vetement'),
       ))

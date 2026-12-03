@@ -29,7 +29,8 @@ categories = {
     "a jacket": "Veste",
     "a coat": "Manteau",
     "crocks": "sandale moches",
-    "belt": "ceinture"
+    "belt": "ceinture",
+    "a sweat shirt": "sweat à capuche"
 }
 
 @app.post("/classify")
