@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'ajout.dart';
-
+import 'profil.dart';
 
 
 class AcheterPage extends StatefulWidget {
@@ -31,21 +31,11 @@ class _AcheterPageState extends State<AcheterPage> {
   @override
   Widget build(BuildContext context) {
     const titres = ['Acheter', 'Panier', 'Profil'];
-
-    final pages = <Widget>[
-      _listeVetements(),
-      _listePanier(),
-      Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AjoutPage()),
-            );
-          },
-          child: const Text('Ajouter un vêtement'),
-        ),
-      ),
-    ];
+final pages = <Widget>[
+  _listeVetements(),
+  _listePanier(),
+  ProfilPage(onAjouterVetement: _ouvrirAjout),
+];
 
     return Scaffold(
       appBar: AppBar(
@@ -185,6 +175,7 @@ Widget _listePanier() {
           return Column(
             children: [
               Expanded(
+                
                 child: ListView.builder(
                   itemCount: entrees.length,
                   itemBuilder: (context, index) {
