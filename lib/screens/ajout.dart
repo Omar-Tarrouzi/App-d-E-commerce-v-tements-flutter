@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'arn_aque_header.dart';
+
 class AjoutPage extends StatefulWidget {
   const AjoutPage({super.key});
 
@@ -142,26 +144,32 @@ Future<void> _ajouter() async {
     
     return Scaffold(
 
-      appBar: AppBar(title: const Text('Ajouter un vêtement')),
+      appBar: const ArnAqueHeader(pageTitle: 'Ajouter un vêtement'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          
+          TextField(
+            controller: _titre,
+            decoration: const InputDecoration(labelText: 'Titre'),
+          ),
+          const SizedBox(height: 16),
           ElevatedButton(
-  onPressed: _isClassifying ? null : _choisirImage,
+  onPressed: _isClassifying || _isSaving ? null : _choisirImage,
   child: const Text('Choisir une image'),
 ),
-if (_imageBytes case final bytes?) Image.memory(bytes, height: 160),
+if (image != null)
+  ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: Image.memory(image, height: 180, fit: BoxFit.contain),
+  ),
+const SizedBox(height: 12),
 Text(
   _isClassifying
       ? 'Classification en cours…'
       : 'Catégorie : ${_categorie ?? "En attente"}',
 ),
 if (_imageError case final message?) Text(message),
-          TextField(
-  controller: _titre,
-  decoration: const InputDecoration(labelText: 'Titre'),
-),
+const SizedBox(height: 16),
           TextField(
             controller: _taille,
             decoration: const InputDecoration(labelText: 'Taille'),

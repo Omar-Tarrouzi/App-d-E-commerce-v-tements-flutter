@@ -9,10 +9,10 @@ class ProfilPage extends StatefulWidget {
   final VoidCallback onAjouterVetement;
 
   @override
-  State<ProfilPage> createState() => _ProfilPageState();
+  State<ProfilPage> createState() => ProfilPageState();
 }
 
-class _ProfilPageState extends State<ProfilPage> {
+class ProfilPageState extends State<ProfilPage> {
   final _utilisateur = FirebaseAuth.instance.currentUser;
 
   final _password = TextEditingController();
@@ -132,7 +132,7 @@ if (anniversaire.isNotEmpty) {
     }
   }
 
-  Future<void> _seDeconnecter() async {
+  Future<void> seDeconnecter() async {
     if (_occupe) return;
     setState(() => _occupe = true);
 
@@ -173,17 +173,21 @@ if (anniversaire.isNotEmpty) {
 
     final erreur = _erreurLecture;
   return Material(
+    color: Theme.of(context).scaffoldBackgroundColor,
   child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (erreur != null)
           Text(erreur)
         else ...[
+          Text('Compte', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 20),
           TextFormField(
             initialValue: _utilisateur?.email ?? '',
             readOnly: true,
             decoration: const InputDecoration(labelText: 'Login'),
           ),
+          const SizedBox(height: 20),
           TextField(
             controller: _password,
             obscureText: true,
@@ -192,6 +196,7 @@ if (anniversaire.isNotEmpty) {
               hintText: 'Laisser vide pour conserver le mot de passe',
             ),
           ),
+          const SizedBox(height: 20),
           TextField(
             controller: _anniversaire,
             decoration: const InputDecoration(
@@ -199,32 +204,35 @@ if (anniversaire.isNotEmpty) {
               hintText: 'JJ/MM/AAAA',
             ),
           ),
+          const SizedBox(height: 28),
+          Text('Adresse', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 20),
           TextField(
             controller: _adresse,
             decoration: const InputDecoration(labelText: 'Adresse'),
           ),
+          const SizedBox(height: 20),
           TextField(
             controller: _codePostal,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: const InputDecoration(labelText: 'Code postal'),
           ),
+          const SizedBox(height: 20),
           TextField(
             controller: _ville,
             decoration: const InputDecoration(labelText: 'Ville'),
           ),
+          const SizedBox(height: 20),
           ElevatedButton(
             onPressed: _occupe ? null : _valider,
             child: const Text('Valider'),
           ),
         ],
+        if (erreur == null) const SizedBox(height: 12),
         OutlinedButton(
           onPressed: _occupe ? null : widget.onAjouterVetement,
           child: const Text('Ajouter un vêtement'),
-        ),
-        OutlinedButton(
-          onPressed: _occupe ? null : _seDeconnecter,
-          child: const Text('Se déconnecter'),
         ),
       ],),
     );

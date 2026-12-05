@@ -5,6 +5,8 @@ import 'ajout.dart';
 import 'profil.dart';
 
 
+import 'arn_aque_header.dart';
+
 class AcheterPage extends StatefulWidget {
   const AcheterPage({super.key});
 
@@ -14,6 +16,7 @@ class AcheterPage extends StatefulWidget {
 
 class _AcheterPageState extends State<AcheterPage> {
   int _index = 0;
+  final _profilKey = GlobalKey<ProfilPageState>();
   final _vetements = FirebaseFirestore.instance
     .collection('clothes')
     .snapshots();
@@ -31,15 +34,9 @@ class _AcheterPageState extends State<AcheterPage> {
   @override
   Widget build(BuildContext context) {
     const titres = ['Acheter', 'Panier', 'Profil'];
-final pages = <Widget>[
-  _listeVetements(),
-  _listePanier(),
-  ProfilPage(onAjouterVetement: _ouvrirAjout),
-];
-
     return Scaffold(
-      appBar: AppBar(
-  title: Text(titres[_index]),
+      appBar: ArnAqueHeader(
+  pageTitle: titres[_index],
   actions: [
     if (_index == 0)
       IconButton(
@@ -47,13 +44,32 @@ final pages = <Widget>[
         icon: const Icon(Icons.add),
         tooltip: 'Ajouter un vêtement',
       ),
+    if (_index == 2)
+      TextButton.icon(
+        onPressed: () => _profilKey.currentState?.seDeconnecter(),
+        icon: const Icon(Icons.logout, size: 18),
+        label: const Text('Se déconnecter'),
+      ),
   ],
 ),
-      body: pages[_index],
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: _vetements,
+        builder: (context, catalogue) {
+          switch (_index) {
+            case 0:
+              return _listeVetements(catalogue);
+            case 1:
+              return _listePanier(catalogue);
+            default:
+              return ProfilPage(
+                key: _profilKey,
+                onAjouterVetement: _ouvrirAjout,
+              );
+          }
+        },
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
-        selectedItemColor: Colors.deepPurple,
-        unselectedItemColor: Colors.grey,
         onTap: (index) => setState(() => _index = index),
         items: const [
           BottomNavigationBarItem(
@@ -73,10 +89,9 @@ final pages = <Widget>[
     );
   }
 
- Widget _listeVetements() {
-  return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-    stream: _vetements,
-    builder: (context, snapshot) {
+  Widget _listeVetements(
+    AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot,
+  ) {
       if (snapshot.hasError) {
         debugPrint('Erreur de lecture : ${snapshot.error}');
         return const Center(
@@ -95,13 +110,19 @@ final pages = <Widget>[
       }
 
       return ListView.builder(
+        padding: const EdgeInsets.all(16),
         itemCount: documents.length,
         itemBuilder: (context, index) {
           final document = documents[index];
           final data = document.data();
           final image = data['Image'];
 
-          return ListTile(
+          return Card(
+            color: Colors.white,
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 8),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
             leading: image is Blob && image.bytes.isNotEmpty
                 ? Image.memory(
                     image.bytes,
@@ -110,22 +131,33 @@ final pages = <Widget>[
                     fit: BoxFit.cover,
                   )
                 : const Icon(Icons.image_outlined),
-            title: Text('${data['Titre'] ?? ''}'),
+            title: Text(
+              '${data['Titre'] ?? ''}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             subtitle: Text('Taille : ${data['Taille'] ?? ''}'),
-            trailing: Text('${data['Prix'] ?? ''}'),
+            trailing: Text(
+              '${data['Prix'] ?? ''}',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             onTap: () {
   showDialog<void>(
     context: context,
     builder: (_) => _DetailVetementDialog(document: document),
   );
 },
+            ),
           );
         },
       );
-    },
-  );
-}
-Widget _listePanier() {
+  }
+
+  Widget _listePanier(
+    AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> catalogueSnapshot,
+  ) {
   if (FirebaseAuth.instance.currentUser == null) {
     return const Center(child: Text('Connectez-vous pour voir votre panier.'));
   }
@@ -147,9 +179,6 @@ Widget _listePanier() {
         return const Center(child: Text('Votre panier est vide.'));
       }
 
-      return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: _vetements,
-        builder: (context, catalogueSnapshot) {
           if (catalogueSnapshot.hasError) {
             debugPrint('Lecture des vêtements : ${catalogueSnapshot.error}');
             return const Center(
@@ -177,13 +206,19 @@ Widget _listePanier() {
               Expanded(
                 
                 child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
                   itemCount: entrees.length,
                   itemBuilder: (context, index) {
                     final entree = entrees[index];
                     final data = catalogue[entree.id];
                     final image = data?['Image'];
 
-                    return ListTile(
+                    return Card(
+                      color: Colors.white,
+                      elevation: 0,
+                      margin: const EdgeInsets.only(bottom: 8),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
                       leading: image is Blob && image.bytes.isNotEmpty
                           ? Image.memory(
                               image.bytes,
@@ -192,7 +227,10 @@ Widget _listePanier() {
                               fit: BoxFit.cover,
                             )
                           : const Icon(Icons.image_outlined),
-                      title: Text('${data?['Titre'] ?? 'Vêtement indisponible'}'),
+                      title: Text(
+                        '${data?['Titre'] ?? 'Vêtement indisponible'}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       subtitle: data == null
                           ? null
                           : Text(
@@ -204,21 +242,30 @@ Widget _listePanier() {
                         tooltip: 'Retirer du panier',
                         onPressed: () => _retirerDuPanier(entree.reference),
                       ),
+                      ),
                     );
                   },
                 ),
               ),
-              Padding(
+              Container(
+                width: double.infinity,
+                color: Colors.white,
                 padding: const EdgeInsets.all(16),
-                child: Text('Total : $total'),
+                child: Text(
+                  'Total : $total',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           );
-        },
-      );
     },
   );
-}Future<void> _retirerDuPanier(
+}
+
+Future<void> _retirerDuPanier(
   DocumentReference<Map<String, dynamic>> reference,
 ) async {
   try {
@@ -244,46 +291,92 @@ class _DetailVetementDialog extends StatefulWidget {
 }
 
 class _DetailVetementDialogState extends State<_DetailVetementDialog> {
-  bool _isAdding = false;
+  late final _entreePanier = _referencePanier();
+  late final _fluxEntree = _entreePanier?.snapshots();
+  bool _miseAJourEnCours = false;
   String? _message;
 
-  Future<void> _ajouterAuPanier() async {
-    if (_isAdding) return;
-
+  DocumentReference<Map<String, dynamic>>? _referencePanier() {
     final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
 
-    if (user == null) {
-      setState(() => _message = 'Connectez-vous pour ajouter au panier.');
-      return;
-    }
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('panier')
+        .doc(widget.document.id);
+  }
 
-    final vetementId = widget.document.id;
+  Future<void> _modifierPanier(bool dansPanier) async {
+    final entree = _entreePanier;
+    if (entree == null || _miseAJourEnCours) return;
 
     setState(() {
-      _isAdding = true;
+      _miseAJourEnCours = true;
       _message = null;
     });
 
     try {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('panier')
-          .doc(vetementId)
-          .set({'vetementId': vetementId});
-
-      if (!mounted) return;
-      setState(() => _message = 'Vêtement ajouté au panier.');
-    } on FirebaseException catch (error) {
-      debugPrint('Ajout au panier échoué (${error.code})');
-
-      if (!mounted) return;
-      setState(() => _message = 'Impossible d’ajouter au panier.');
-    } finally {
-      if (mounted) {
-        setState(() => _isAdding = false);
+      if (dansPanier) {
+        await entree.delete();
+      } else {
+        await entree.set({'vetementId': widget.document.id});
       }
+
+      if (!mounted) return;
+      setState(() {
+        _message = dansPanier
+            ? 'Vêtement retiré du panier.'
+            : 'Vêtement ajouté au panier.';
+      });
+    } on FirebaseException catch (error) {
+      debugPrint('Modification du panier échouée (${error.code})');
+
+      if (!mounted) return;
+      setState(() {
+        _message = dansPanier
+            ? 'Impossible de retirer ce vêtement.'
+            : 'Impossible d’ajouter au panier.';
+      });
+    } finally {
+      if (mounted) setState(() => _miseAJourEnCours = false);
     }
+  }
+
+  Widget _boutonPanier() {
+    final flux = _fluxEntree;
+    if (flux == null) {
+      return const Text('Connectez-vous pour modifier votre panier.');
+    }
+
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: flux,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('Impossible de lire le panier.');
+        }
+
+        final entree = snapshot.data;
+        if (entree == null) {
+          return const ElevatedButton(
+            onPressed: null,
+            child: Text('Chargement…'),
+          );
+        }
+
+        final dansPanier = entree.exists;
+        return ElevatedButton(
+          onPressed: _miseAJourEnCours
+              ? null
+              : () => _modifierPanier(dansPanier),
+          child: Text(
+            _miseAJourEnCours
+                ? 'Mise à jour…'
+                : (dansPanier ? 'Retirer du panier' : 'Ajouter au panier'),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -293,7 +386,10 @@ class _DetailVetementDialogState extends State<_DetailVetementDialog> {
     final message = _message;
 
     return AlertDialog(
-      title: Text('${data['Titre'] ?? 'Détail du vêtement'}'),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      title: ArnAqueTitle(
+        pageTitle: '${data['Titre'] ?? 'Détail du vêtement'}',
+      ),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -322,10 +418,7 @@ class _DetailVetementDialogState extends State<_DetailVetementDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Retour'),
         ),
-        ElevatedButton(
-          onPressed: _isAdding ? null : _ajouterAuPanier,
-          child: Text(_isAdding ? 'Ajout en cours…' : 'Ajouter au panier'),
-        ),
+        _boutonPanier(),
       ],
     );
   }
