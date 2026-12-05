@@ -2,7 +2,7 @@
 
 Application de vente de vêtements développée avec Flutter Web, Firebase Authentication et Cloud Firestore. Un classificateur CLIP détermine automatiquement la catégorie d’un vêtement à partir de sa photo.
 
-**Démo Web** · [Ouvrir ARN AQUE](https://omar-tarrouzi.github.io/App-d-E-commerce-v-tements-flutter/) (accessible après publication)
+**Démo Web** · [Ouvrir ARN AQUE](https://omar-tarrouzi.github.io/App-d-E-commerce-v-tements-flutter/) 
 
 ## Comptes de test
 
