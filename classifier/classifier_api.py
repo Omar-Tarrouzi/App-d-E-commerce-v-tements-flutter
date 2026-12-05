@@ -18,19 +18,23 @@ classifier = pipeline(
 )
 
 categories = {
+    "a pair of jeans": "Pantalon",
     "a pair of long trousers": "Pantalon",
     "a pair of shorts": "Short",
+    "a pair of cargo shorts": "Short",
     "a t-shirt": "Haut",
     "a blouse": "Haut",
+    "a sweatshirt": "Haut",
+    "a hoodie": "Haut",
     "a skirt": "Jupe",
     "a dress": "Robe",
     "a hat": "Chapeau",
     "a baseball cap": "Casquette",
     "a jacket": "Veste",
     "a coat": "Manteau",
-    "crocks": "sandale moches",
-    "belt": "ceinture",
-    "a sweat shirt": "sweat à capuche"
+    "a belt": "Ceinture",
+    "shoes": "Chaussures",
+    "sandals":"sandales"
 }
 
 @app.post("/classify")
